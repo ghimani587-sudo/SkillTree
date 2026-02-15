@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        :root { --main: #fe0087; --accent: #4facfe; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: rgb(255, 255, 255); text-align: center; margin: 0; padding: 20px; }
+        
+        .hero { margin-bottom: 30px; }
+        .search-area { background: rgba(255,255,255,0.05); padding: 20px; border-radius: 50px; display: inline-block; border: 1px solid rgba(255,255,255,0.1); }
+        
+        input { background: transparent; border: none; color: rgb(255, 255, 255); padding: 10px 20px; width: 250px; font-size: 1rem; outline: none; }
+        button { background: linear-gradient(45deg, var(--main), var(--accent)); border: none; padding: 12px 30px; border-radius: 50px; color: white; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { transform: scale(1.05); box-shadow: 0 0 15px var(--main); }
+
+        #tree-card { 
+            background: white; margin-top: 40px; border-radius: 20px; padding: 30px;
+            display: none; min-height: 500px; box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>🌱 SkillTree Pro</h1>
+        <p>Real-world Career Nodes & Exam Roadmaps</p>
+        <div class="search-area">
+            <input type="text" id="careerIn" placeholder="Try,doctor,Pilot,Engineer">
+            <button onclick="generateAccurateTree()">Build Tree</button>
+        </div>
+    </div>
+
+    <div id="tree-card">
+        <div id="graph" class="mermaid"></div>
+    </div>
+
+    <script>
+        mermaid.initialize({ startOnLoad: false, theme: 'forest' });
+
+        async function generateAccurateTree() {
+            const input = document.getElementById('careerIn').value.toLowerCase().trim();
+            const card = document.getElementById('tree-card');
+            const graphDiv = document.getElementById('graph');
+
+            // --- ACCURATE DATA LOGIC ---
+            let logic = "";
+
+            if(input.includes("ias") || input.includes("Civil Service")) {
+                logic = `graph TD
+                    A[Graduation] --> B{UPSC Prelims Exam}
+                    B --> C{UPSC Mains Exam}
+                    C --> D[Interview]
+                    D --> E[LBSNAA Training]
+                    E --> F((IAS Officer))
+                    style B fill:#f1c40f,color:#000
+                    style C fill:#f1c40f,color:#000`;
+            } 
+            else if(input.includes("mbbs") || input.includes("doctor")) {
+                logic = `graph TD
+                    A[12th PCB] --> B{NEET UG Exam}
+                    B --> C[MBBS Degree - 5.5 yrs]
+                    C --> D[Internship]
+                    D --> E{NEET PG Exam}
+                    E --> F[Specialization MD/MS]
+                    F --> G((Specialist Doctor))
+                    style B fill:#e74c3c,color:#fff
+                    style E fill:#e74c3c,color:#fff`;
+            }
+            else if(input.includes("ca") || input.includes("accountant")) {
+                logic = `graph TD
+                    A[12th Commerce] --> B{CA Foundation}
+                    B --> C{CA Intermediate}
+                    C --> D[Articleship - 3 Years]
+                    D --> E{CA Final Exam}
+                    E --> F((Chartered Accountant))
+                    style B fill:#3498db,color:#fff
+                    style E fill:#3498db,color:#fff`;
+            }
+            else {
+                // Generic but Structured
+                logic = `graph TD
+                    A[${input.toUpperCase()}] --> B{Entrance Exam}
+                    B --> C[Core Degree]
+                    C --> D[Skill Certification]
+                    D --> E((Professional Career))
+                    style B fill:#9b59b6,color:#fff`;
+            }
+
+            card.style.display = "block";
+            graphDiv.removeAttribute('data-processed');
+            graphDiv.innerHTML = logic;
+            await mermaid.run({ nodes: [graphDiv] });
+        }
+    </script>
+</body>
+</html>
